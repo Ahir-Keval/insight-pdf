@@ -5,7 +5,8 @@ class Settings(BaseSettings):
     MONGO_URI: str
     DATABASE_NAME: str
     COLLECTION_NAME: str
-    GEMINI_API_KEY: str
+    GEMINI_API_KEY: str = ""
+    GROQ_API_KEY: str
     PINECONE_API_KEY: str
 
     model_config = SettingsConfigDict(

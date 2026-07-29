@@ -61,9 +61,19 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     Current Question: {question} 
     """
     
-    # Direct HTTP call to the STABLE v1 API (bypasses v1beta lockout in both Google SDKs)
-    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key={settings.GEMINI_API_KEY}"
-    payload = {"contents": [{"parts": [{"text": prompt}]}]}
-    resp = requests.post(url, json=payload, timeout=60)
+    # Groq API - free, fast, no billing needed
+    resp = requests.post(
+        "https://api.groq.com/openai/v1/chat/completions",
+        headers={
+            "Authorization": f"Bearer {settings.GROQ_API_KEY}",
+            "Content-Type": "application/json"
+        },
+        json={
+            "model": "llama3-8b-8192",
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": 0.3
+        },
+        timeout=60
+    )
     resp.raise_for_status()
-    return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+    return resp.json()["choices"][0]["message"]["content"]
