@@ -2,7 +2,7 @@ fastapi
 uvicorn
 pymongo
 pymupdf
-google-genai
+google-generativeai
 python-multipart
 pydantic
 pydantic-settings
