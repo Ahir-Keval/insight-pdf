@@ -32,7 +32,7 @@ def chunk_text(text: str) -> list:
 def get_embeddings(chunks: list) -> list:
     # Use Google Cloud for embeddings so Render doesn't run out of memory!
     result = genai.embed_content(
-        model="models/text-embedding-004",
+        model="models/embedding-001",
         content=chunks
     )
     
