@@ -3,6 +3,7 @@ uvicorn
 pymongo
 pymupdf
 google-generativeai
+fastembed
 python-multipart
 pydantic
 pydantic-settings

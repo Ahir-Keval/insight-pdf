@@ -4,7 +4,13 @@ from core.config import settings
 import google.generativeai as genai
 import os
 
+from fastembed import TextEmbedding
+
 genai.configure(api_key=settings.GEMINI_API_KEY)
+
+# EXTREMELY STRICT MEMORY LIMITS FOR RENDER FREE TIER
+# threads=1 prevents ONNX from spawning multiple CPU threads and consuming all RAM
+embedding_model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", threads=1)
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
     with fitz.open(stream=file_bytes, filetype="pdf") as docs:
@@ -30,26 +36,12 @@ def chunk_text(text: str) -> list:
 # Authentication with Google
 
 def get_embeddings(chunks: list) -> list:
-    print(f"Generating {len(chunks)} embeddings individually to bypass batch API limits...")
-    embeddings = []
+    print(f"Generating {len(chunks)} embeddings locally with strict memory limits...")
+    # batch_size=2 keeps RAM usage incredibly low during generation
+    embedding_generator = embedding_model.embed(chunks, batch_size=2)
+    embeddings = [vec.tolist() for vec in embedding_generator]
     
-    for i, chunk in enumerate(chunks):
-        # We process one by one because the Google batch_embed endpoint is known to throw 404 on some API keys
-        try:
-            result = genai.embed_content(
-                model="models/text-embedding-004",
-                content=chunk
-            )
-            embeddings.append(result['embedding'])
-        except Exception as e:
-            print(f"Fallback to embedding-001 for chunk {i}...")
-            result = genai.embed_content(
-                model="models/embedding-001",
-                content=chunk
-            )
-            embeddings.append(result['embedding'])
-            
-    print(f"Successfully generated {len(embeddings)} embeddings!")
+    print(f"Successfully generated {len(embeddings)} embeddings without crashing!")
     return embeddings
 
 def generate_answer(question: str, context_chunks: list, history: list = []) -> str:
