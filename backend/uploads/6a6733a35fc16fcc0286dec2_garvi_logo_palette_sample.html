@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Garvi Gurjari — Logo Palette Sample</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Mukta:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+/* =====================================================================
+   PALETTE DERIVED FROM garvi_gurjari_logo.png  (scarlet #EB1C24 + white)
+   This is a STANDALONE SAMPLE — it does NOT touch the live website.
+   The design/layout is a faithful port of the current homepage; ONLY the
+   colour tokens below are new. To adopt it later, these :root values map
+   1:1 onto the theme's variables.scss tokens (see the mapping comments).
+===================================================================== */
+:root{
+  --red:          #BE2C27;  /* SOFTENED logo red (team found scarlet #EB1C24 too bright) -> --madder */
+  --red-light:    #D9524B;  /* hover         -> --madder-light  */
+  --red-deep:     #B3121A;  /* pressed/strong                    */
+  --crimson:      #8A1116;  /* dark sections -> --indigo         */
+  --crimson-deep: #5C0A0E;  /* darkest       -> --indigo-deep    */
+  --crimson-mid:  #A5151C;  /*               -> --indigo-light   */
+  --maroon:       #43070C;  /* deepest       -> --plum           */
+  --gold:         #E7B24A;  /* accent        -> --marigold       */
+  --cream:        #FDF4F0;  /* page bg       -> --khadi          */
+  --cream-2:      #F7E6E0;  /* secondary     -> --khadi-deep     */
+  --white:        #FFFFFF;  /* cards         -> --khadi-raise    */
+  --ink:          #2A1012;  /* text          -> --ink            */
+  --line:         rgba(42,16,18,0.12);
+  --radius:2px;
+  --container:1280px;
+  --ease:cubic-bezier(.6,.05,.15,1);
+}
+*{box-sizing:border-box;}
+body{margin:0; font-family:'Mukta',sans-serif; color:var(--ink); background:var(--cream); -webkit-font-smoothing:antialiased;}
+h1,h2,h3,.display{font-family:'Rozha One',serif; font-weight:400; letter-spacing:.01em; margin:0;}
+a{color:inherit; text-decoration:none;}
+img{max-width:100%;}
+.wrap{max-width:var(--container); margin:0 auto; padding:0 32px;}
+.eyebrow{font-weight:700; font-size:13px; letter-spacing:.18em; text-transform:uppercase; display:flex; align-items:center; gap:10px;}
+
+/* ---------- buttons ---------- */
+.btn{display:inline-flex; align-items:center; gap:10px; padding:15px 28px; font-weight:700; font-size:14.5px; letter-spacing:.03em; border-radius:var(--radius); border:1.5px solid transparent; cursor:pointer;}
+.btn-primary{background:var(--red); color:#fff;}
+.btn-primary:hover{background:var(--red-light);}
+.btn-ghost{border-color:rgba(255,255,255,.4); color:#fff;}
+.btn-ghost:hover{border-color:#fff;}
+.btn-ghost.dark{border-color:var(--line); color:var(--ink);}
+.btn-ghost.dark:hover{border-color:var(--red); color:var(--red);}
+
+/* =====================================================================
+   SAMPLE BANNER (helper strip — not part of the real site)
+===================================================================== */
+.sample-banner{background:var(--maroon); color:#fff; padding:26px 0;}
+.sample-banner .wrap{display:flex; align-items:center; gap:28px; flex-wrap:wrap;}
+.sample-banner img{width:300px; max-width:46vw; border-radius:4px; box-shadow:0 10px 30px -10px rgba(0,0,0,.5);}
+.sample-banner .sb-copy{flex:1; min-width:240px;}
+.sample-banner h4{font-family:'Mukta',sans-serif; font-weight:800; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin:0 0 8px;}
+.sample-banner p{margin:0; font-size:13.5px; line-height:1.6; color:#f4d9d6; max-width:640px;}
+.swatches{display:flex; gap:0; flex-wrap:wrap; margin-top:16px; border-radius:4px; overflow:hidden;}
+.swatch{width:96px; height:64px; display:flex; flex-direction:column; justify-content:flex-end; padding:6px 8px; font-size:10px; font-weight:700; letter-spacing:.02em;}
+.swatch b{font-size:10px; font-weight:800; display:block;}
+.swatch span{opacity:.85; font-weight:600;}
+
+/* live red picker (helper only) */
+.red-picker{display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px;}
+.red-picker .rp-label{font-size:12px; font-weight:800; letter-spacing:.1em; text-transform:uppercase; color:#f4d9d6;}
+.red-opt{display:inline-flex; align-items:center; gap:8px; padding:8px 12px 8px 8px; border-radius:40px; border:1.5px solid rgba(255,255,255,.25); background:rgba(255,255,255,.06); color:#fff; font-size:12.5px; font-weight:700; cursor:pointer;}
+.red-opt .dotc{width:18px; height:18px; border-radius:50%; box-shadow:0 0 0 2px rgba(255,255,255,.35);}
+.red-opt.active{border-color:#fff; background:rgba(255,255,255,.16);}
+.red-opt small{font-weight:600; opacity:.7;}
+
+/* =====================================================================
+   HEADER — 3 bands (utility / branding / nav)
+===================================================================== */
+.selvedge{height:6px; background:repeating-linear-gradient(90deg, var(--red) 0 24px, var(--gold) 24px 36px, var(--crimson) 36px 60px, var(--cream) 60px 66px);}
+.utility-bar{background:#1c1013; color:#e0b7b3; font-size:12.5px;}
+.utility-row{max-width:var(--container); margin:0 auto; padding:9px 32px; display:flex; justify-content:space-between; align-items:center; gap:24px;}
+.utility-row a{color:#e0b7b3; font-weight:600;}
+.utility-row a:hover{color:#fff;}
+.utility-a11y{display:flex; align-items:center; gap:14px;}
+.utility-tag{color:var(--gold); font-weight:700; letter-spacing:.04em;}
+.fontsize-controls{display:inline-flex; gap:4px;}
+.fontsize-controls button{background:rgba(255,255,255,.06); border:1px solid rgba(224,183,179,.35); color:#e0b7b3; min-width:26px; height:24px; font-size:13px; font-weight:700; border-radius:2px; cursor:pointer;}
+.mode-toggle{background:none; border:none; color:#e0b7b3; cursor:pointer; font-size:15px;}
+
+.garvi-brand-band{background:var(--cream);}
+.brand-row{display:flex; align-items:center; justify-content:space-between; padding:14px 32px; max-width:var(--container); margin:0 auto; gap:16px;}
+.wordmark{display:flex; align-items:center; gap:10px;}
+.wordmark .chip{width:14px; height:14px; background:linear-gradient(135deg,#fff,#f6d9d6 40%, var(--red)); transform:rotate(45deg); box-shadow:0 0 0 1px var(--line);}
+.wordmark .label{display:flex; flex-direction:column; line-height:1;}
+.wordmark .g1{font-family:'Rozha One',serif; font-size:27px; letter-spacing:.04em; text-transform:uppercase; color:var(--red);}
+.wordmark .g2{font-size:12px; letter-spacing:.22em; text-transform:uppercase; color:var(--crimson); font-weight:600;}
+.nav-icons{display:flex; gap:18px; align-items:center; color:var(--ink);}
+.nav-icons svg{width:20px; height:20px;}
+
+.garvi-nav-band{background:var(--red);}
+.nav-band-row{display:flex; align-items:center; justify-content:center; padding:0 32px; max-width:var(--container); margin:0 auto;}
+.nav-links{display:flex; align-items:center; gap:2px;}
+.nav-links > a, .nav-links > button{display:flex; align-items:center; gap:4px; font-size:15px; font-weight:600; letter-spacing:.02em; padding:15px 16px; background:none; border:none; color:#fff7ee; position:relative; cursor:pointer;}
+.nav-links > a::after{content:''; position:absolute; left:16px; right:16px; bottom:9px; height:2px; background:var(--gold); transform:scaleX(0); transform-origin:left; transition:transform .25s var(--ease);}
+.nav-links > a:hover::after{transform:scaleX(1);}
+
+/* =====================================================================
+   HERO
+===================================================================== */
+.hero{position:relative; background:linear-gradient(160deg, var(--crimson) 0%, var(--crimson-deep) 70%); color:#FDECE8; overflow:hidden;}
+.hero-grid{max-width:var(--container); margin:0 auto; padding:90px 32px 110px; display:grid; grid-template-columns:1.05fr .95fr; gap:48px; align-items:center;}
+.hero-copy .eyebrow{color:var(--gold);}
+.hero-copy h1{font-size:clamp(40px,5.6vw,68px); line-height:1.04; margin:22px 0 24px; color:#fff5f2;}
+.hero-copy h1 em{font-style:normal; color:var(--gold);}
+.hero-copy p{font-size:17px; line-height:1.65; max-width:460px; color:#f0cfca; margin:0 0 34px;}
+.cta-row{display:flex; gap:18px; flex-wrap:wrap;}
+.hero-visual{position:relative; height:460px;}
+.drape{position:absolute; inset:0; border-radius:6px;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 11px, rgba(231,178,74,.5) 11px 12px),
+    repeating-linear-gradient(-45deg, transparent 0 11px, rgba(253,236,232,.35) 11px 12px),
+    linear-gradient(150deg, var(--red) 0%, #a5131a 55%, var(--maroon) 100%);
+  clip-path:polygon(8% 0%,100% 6%,92% 100%,0% 92%); box-shadow:0 30px 60px -20px rgba(0,0,0,.55);}
+.float-chip{position:absolute; padding:10px 16px; background:rgba(253,244,240,.96); color:var(--ink); font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; border-radius:3px; box-shadow:0 14px 28px -10px rgba(0,0,0,.45); display:flex; align-items:center; gap:8px;}
+.float-chip .dot{width:8px; height:8px; border-radius:50%; background:var(--red);}
+.chip-a{top:10%; right:6%;}
+.chip-b{bottom:12%; left:-4%;}
+
+/* =====================================================================
+   SECTIONS
+===================================================================== */
+section{padding:96px 0;}
+.section-head{display:flex; justify-content:space-between; align-items:flex-end; margin-bottom:48px; gap:24px; flex-wrap:wrap;}
+.section-head h2{font-size:clamp(30px,3.4vw,44px); margin-top:14px;}
+.section-head .all-link{font-weight:700; font-size:14px; letter-spacing:.03em; border-bottom:2px solid var(--red); padding-bottom:4px; white-space:nowrap;}
+.eyebrow.dark{color:var(--red);}
+
+/* crafts strip */
+.crafts{background:var(--cream);}
+.craft-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:24px;}
+.craft-card{background:var(--white); border:1px solid var(--line); position:relative; overflow:hidden; display:block;}
+.craft-swatch{height:190px; position:relative;}
+.swatch-bandhani{background-color:var(--red); background-image:radial-gradient(circle at 8px 8px, var(--cream) 0 3px, transparent 3.5px), radial-gradient(circle at 20px 20px, var(--gold) 0 2.5px, transparent 3px); background-size:24px 24px;}
+.swatch-ajrakh{background-color:var(--crimson); background-image:repeating-linear-gradient(45deg, transparent 0 9px, rgba(231,178,74,.55) 9px 10px), repeating-linear-gradient(-45deg, transparent 0 9px, rgba(253,236,232,.3) 9px 10px);}
+.swatch-mirror{background:linear-gradient(160deg, var(--maroon), #2a0509 80%);}
+.swatch-ikat{background-color:#7a0e13; background-image:repeating-conic-gradient(from 0deg, rgba(231,178,74,.35) 0deg 8deg, transparent 8deg 16deg);}
+.craft-card .body{padding:22px 22px 26px;}
+.craft-card h3{font-size:21px; margin-bottom:8px; color:var(--ink);}
+.craft-card p{font-size:14px; line-height:1.6; color:#6a4a48; margin:0 0 14px;}
+.craft-card .tag{font-size:12px; font-weight:700; letter-spacing:.04em; color:var(--red);}
+
+/* category grid */
+.categories{background:var(--white); border-top:1px solid var(--line); border-bottom:1px solid var(--line);}
+.cat-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr; grid-template-rows:repeat(2,220px); gap:2px; background:var(--line);}
+.cat-tile{position:relative; display:flex; flex-direction:column; justify-content:flex-end; padding:24px; color:#fff5f2; overflow:hidden;}
+.cat-tile::after{content:''; position:absolute; inset:0; background:linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.55));}
+.cat-tile span{position:relative; z-index:1; font-family:'Rozha One',serif; font-size:22px;}
+.cat-tile small{position:relative; z-index:1; display:block; font-weight:600; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--gold); margin-bottom:6px;}
+.tile-1{grid-row:1/3; background:linear-gradient(160deg,#a5131a,var(--red) 60%, var(--maroon));}
+.tile-2{background:linear-gradient(160deg,var(--crimson),var(--crimson-mid));}
+.tile-3{background:linear-gradient(160deg,#b98a2e,var(--gold));}
+.tile-4{background:linear-gradient(160deg,#5c0a0e,#8a1116);}
+.tile-5{background:linear-gradient(160deg,var(--maroon),#7a2233);}
+
+/* new arrivals */
+.arrivals{background:var(--cream);}
+.product-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:30px 24px;}
+.p-card .p-photo{aspect-ratio:1/1; background:#f4e3df; position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center;}
+.p-card .p-photo .swatch-fill{position:absolute; inset:0;}
+.p-chip{position:absolute; top:12px; left:12px; z-index:2; background:rgba(253,244,240,.92); color:var(--red); font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; padding:5px 10px; border-radius:2px;}
+.p-card h3{font-size:16px; font-weight:600; margin:14px 0 4px; color:var(--ink); font-family:'Mukta',sans-serif;}
+.p-card .p-price{font-weight:700; color:var(--red);}
+.p-card .p-price s{color:#a08f8c; font-weight:500; margin-left:8px;}
+
+/* heritage band */
+.heritage{background:linear-gradient(160deg, var(--crimson) 0%, var(--crimson-deep) 100%); color:#FDECE8;}
+.heritage-grid{display:grid; grid-template-columns:1.1fr 1fr; gap:48px; align-items:center;}
+.heritage h2{font-size:clamp(28px,3.2vw,40px); color:#fff5f2; margin:16px 0 18px;}
+.heritage p{font-size:16px; line-height:1.7; color:#e8c8c3; max-width:480px;}
+.stat-row{display:flex; gap:36px; flex-wrap:wrap; margin-top:26px;}
+.stat{border-left:2px solid var(--gold); padding-left:16px;}
+.stat b{font-family:'Rozha One',serif; font-size:36px; display:block; color:var(--gold);}
+.stat span{font-size:13px; color:#e8c8c3;}
+.heritage-visual{height:360px; border-radius:6px; background:
+  repeating-linear-gradient(45deg, transparent 0 12px, rgba(231,178,74,.35) 12px 13px),
+  linear-gradient(150deg, var(--red), var(--maroon)); box-shadow:0 24px 50px -18px rgba(0,0,0,.5);}
+
+/* emporia teaser */
+.emporia{background:var(--white);}
+.emporia-card{background:var(--cream-2); border:1px solid var(--line); display:grid; grid-template-columns:1fr 1fr;}
+.emporia-copy{padding:56px;}
+.emporia-copy h2{font-size:clamp(26px,3vw,36px); margin:14px 0 16px;}
+.emporia-copy p{font-size:15.5px; line-height:1.7; color:#6a4a48; max-width:420px; margin-bottom:26px;}
+.city-chips{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:30px;}
+.city-chips span{border:1.5px solid var(--line); padding:8px 14px; font-size:13px; font-weight:600;}
+.emporia-visual{position:relative; background:
+  repeating-linear-gradient(0deg, transparent 0 24px, rgba(138,17,22,.08) 24px 25px),
+  repeating-linear-gradient(90deg, transparent 0 24px, rgba(138,17,22,.08) 24px 25px), var(--cream);}
+.pin{position:absolute; width:34px; height:34px; background:var(--red); border-radius:50% 50% 50% 0; transform:rotate(-45deg); box-shadow:0 8px 18px -6px rgba(0,0,0,.4);}
+.pin::after{content:''; position:absolute; inset:9px; background:var(--cream); border-radius:50%;}
+.pin-1{top:38%; left:42%;}
+.pin-2{top:22%; left:64%; transform:rotate(-45deg) scale(.8);}
+.pin-3{top:58%; left:24%; transform:rotate(-45deg) scale(.7);}
+
+/* footer */
+footer{background:#1c1013; color:#e6c9c5; padding:72px 0 0;}
+.footer-grid{display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; padding-bottom:56px; border-bottom:1px solid rgba(230,201,197,.15);}
+footer h4{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); margin:0 0 20px; font-weight:700; font-family:'Mukta',sans-serif;}
+footer ul{list-style:none; padding:0; margin:0;}
+footer li{margin-bottom:11px; font-size:14.5px;}
+footer li a:hover{color:#fff;}
+.footer-brand p{font-size:14px; line-height:1.7; max-width:300px; color:#d3b3af; margin:18px 0 0;}
+.footer-bottom{display:flex; justify-content:space-between; align-items:center; padding:24px 0; font-size:13px; color:#b59894; flex-wrap:wrap; gap:10px;}
+
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr; padding-top:56px;}
+  .hero-visual{height:320px; order:-1;}
+  .craft-grid{grid-template-columns:repeat(2,1fr);}
+  .cat-grid{grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,180px);}
+  .tile-1{grid-row:auto; grid-column:1/3;}
+  .product-grid{grid-template-columns:repeat(2,1fr);}
+  .heritage-grid{grid-template-columns:1fr;}
+  .emporia-card{grid-template-columns:1fr;}
+  .footer-grid{grid-template-columns:1fr 1fr;}
+  .nav-band-row{display:none;}
+}
+.wordmark img {
+    max-height: 50px;
+    width: auto;
+    object-fit: contain;
+}
+</style>
+</head>
+<body>
+
+<!-- ===== helper banner: shows the source logo + derived palette (NOT part of the site) ===== -->
+<div class="sample-banner">
+  <div class="wrap">
+     <div class="sb-copy">
+      <h4>Sample · palette derived from your logo</h4>
+      <p>Same homepage design as the live site — <b>only the colours changed</b>. The logo's pure scarlet <b>#EB1C24</b> was too bright, so this defaults to a softer, deeper red. <b>Use the buttons below to switch the red live</b> and see which is easiest on the eyes, then tell me the winner.</p>
+      <div class="red-picker">
+        <span class="rp-label">Try a red:</span>
+        <button class="red-opt" data-red="#EB1C24" data-light="#F24A44"><span class="dotc" style="background:#EB1C24"></span>Logo scarlet <small>#EB1C24</small></button>
+        <button class="red-opt" data-red="#CF2027" data-light="#E84A46"><span class="dotc" style="background:#CF2027"></span>Vermilion <small>#CF2027</small></button>
+        <button class="red-opt active" data-red="#BE2C27" data-light="#D9524B"><span class="dotc" style="background:#BE2C27"></span>Kumkum (recommended) <small>#BE2C27</small></button>
+        <button class="red-opt" data-red="#9E1F22" data-light="#C43F3C"><span class="dotc" style="background:#9E1F22"></span>Deep maroon-red <small>#9E1F22</small></button>
+      </div>
+      <div class="swatches">
+        <div class="swatch" style="background:#EB1C24;color:#fff;"><b>Scarlet</b><span>#EB1C24</span></div>
+        <div class="swatch" style="background:#8A1116;color:#fff;"><b>Deep red</b><span>#8A1116</span></div>
+        <div class="swatch" style="background:#5C0A0E;color:#fff;"><b>Darkest</b><span>#5C0A0E</span></div>
+        <div class="swatch" style="background:#E7B24A;color:#2A1012;"><b>Gold</b><span>#E7B24A</span></div>
+        <div class="swatch" style="background:#FDF4F0;color:#2A1012;border:1px solid #eee;"><b>Cream</b><span>#FDF4F0</span></div>
+        <div class="swatch" style="background:#FFFFFF;color:#2A1012;border:1px solid #eee;"><b>White</b><span>#FFFFFF</span></div>
+        <div class="swatch" style="background:#2A1012;color:#fff;"><b>Ink</b><span>#2A1012</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<div class="selvedge"></div>
+<div class="utility-bar">
+  <div class="utility-row">
+    <a href="#">Skip to Main Content</a>
+    <div class="utility-a11y">
+      <a href="#">About Us</a><a href="#">Journal</a><a href="#">Emporia Map</a><a href="#">Contact Us</a>
+      <button class="mode-toggle" title="Dark / light">🌙</button>
+      <div class="fontsize-controls"><button>A-</button><button>A</button><button>A+</button></div>
+      <span class="utility-tag">Garvi Gurjari</span>
+    </div>
+  </div>
+</div>
+<div class="garvi-brand-band">
+  <div class="brand-row">
+    <a href="#" class="wordmark">
+      <img src="/home/odoo/Downloads/Handloom E-commerce.png">
+    </a>
+    <div class="nav-icons">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.6 13h11l2.4-8H6"/></svg>
+    </div>
+  </div>
+</div>
+<div class="garvi-nav-band">
+  <div class="nav-band-row">
+    <nav class="nav-links">
+      <a href="#">Women</a><a href="#">Men</a><a href="#">Crafts ▾</a><a href="#">Home Décor</a><a href="#">Gifting</a><a href="#">Sale</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ===== HERO ===== -->
+<section class="hero" style="padding:0;">
+  <div class="hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow">Handlooms &amp; Handicrafts of Gujarat</div>
+      <h1>Woven by hand, <em>worn with pride.</em></h1>
+      <p>Authentic Bandhani, Patola, Ajrakh and more — sourced directly from Gujarat's master artisans through the Garvi Gurjari emporia network.</p>
+      <div class="cta-row">
+        <a href="#" class="btn btn-primary">Shop the Collection</a>
+        <a href="#" class="btn btn-ghost">Meet the Artisans</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="drape"></div>
+      <div class="float-chip chip-a"><span class="dot"></span> GI-Tagged Patola</div>
+      <div class="float-chip chip-b"><span class="dot"></span> Handwoven in Patan</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CRAFTS STRIP ===== -->
+<section class="crafts">
+  <div class="wrap">
+    <div class="section-head">
+      <div><div class="eyebrow dark">Living Traditions</div><h2>Crafts of Gujarat</h2></div>
+      <a href="#" class="all-link">All crafts →</a>
+    </div>
+    <div class="craft-grid">
+      <a class="craft-card"><div class="craft-swatch swatch-bandhani"></div><div class="body"><div class="tag">Textile &amp; Weave</div><h3>Bandhani</h3><p>Tie-dye artistry in a thousand tiny knots.</p></div></a>
+      <a class="craft-card"><div class="craft-swatch swatch-ajrakh"></div><div class="body"><div class="tag">Art &amp; Painting</div><h3>Ajrakh</h3><p>Resist-printed geometry in madder and indigo.</p></div></a>
+      <a class="craft-card"><div class="craft-swatch swatch-mirror"></div><div class="body"><div class="tag">Material Craft</div><h3>Mirror Work</h3><p>Shimmering abhla embroidery of Kutch.</p></div></a>
+      <a class="craft-card"><div class="craft-swatch swatch-ikat"></div><div class="body"><div class="tag">Folk &amp; Form</div><h3>Patola Ikat</h3><p>Double-ikat sarees woven over months.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CATEGORY GRID ===== -->
+<section class="categories">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow dark">Shop by Category</div><h2>Explore the Collection</h2></div></div>
+    <div class="cat-grid">
+      <a class="cat-tile tile-1"><small>Sarees</small><span>Bandhani &amp; Patola</span></a>
+      <a class="cat-tile tile-2"><small>Apparel</small><span>Kurtas &amp; Chaniya</span></a>
+      <a class="cat-tile tile-3"><small>Accessories</small><span>Jewellery &amp; Bags</span></a>
+      <a class="cat-tile tile-4"><small>Home</small><span>Décor &amp; Furnishing</span></a>
+      <a class="cat-tile tile-5"><small>Gifting</small><span>Curated Hampers</span></a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NEW ARRIVALS ===== -->
+<section class="arrivals">
+  <div class="wrap">
+    <div class="section-head"><div><div class="eyebrow dark">Fresh off the Loom</div><h2>New Arrivals</h2></div><a href="#" class="all-link">Shop all →</a></div>
+    <div class="product-grid">
+      <div class="p-card"><div class="p-photo"><span class="p-chip">Bandhani</span><div class="swatch-fill swatch-bandhani"></div></div><h3>Gharchola Bandhani Saree</h3><div class="p-price">₹ 8,400 <s>₹ 10,500</s></div></div>
+      <div class="p-card"><div class="p-photo"><span class="p-chip">Ajrakh</span><div class="swatch-fill swatch-ajrakh"></div></div><h3>Ajrakh Cotton Dupatta</h3><div class="p-price">₹ 2,200</div></div>
+      <div class="p-card"><div class="p-photo"><span class="p-chip">Patola</span><div class="swatch-fill swatch-ikat"></div></div><h3>Patan Patola Silk Saree</h3><div class="p-price">₹ 62,000</div></div>
+      <div class="p-card"><div class="p-photo"><span class="p-chip">Kutch</span><div class="swatch-fill swatch-mirror"></div></div><h3>Mirror-Work Wall Hanging</h3><div class="p-price">₹ 3,750</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HERITAGE BAND ===== -->
+<section class="heritage">
+  <div class="wrap">
+    <div class="heritage-grid">
+      <div>
+        <div class="eyebrow" style="color:var(--gold);">Since 1973</div>
+        <h2>A Government of Gujarat Undertaking</h2>
+        <p>Garvi Gurjari — the Gujarat State Handloom &amp; Handicrafts Development Corporation — safeguards traditional crafts and brings a fair livelihood to thousands of artisan families across the state.</p>
+        <div class="stat-row">
+          <div class="stat"><b>50+</b><span>Years of heritage</span></div>
+          <div class="stat"><b>25k</b><span>Artisans supported</span></div>
+          <div class="stat"><b>40+</b><span>Emporia nationwide</span></div>
+        </div>
+      </div>
+      <div class="heritage-visual"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== EMPORIA TEASER ===== -->
+<section class="emporia">
+  <div class="wrap">
+    <div class="emporia-card">
+      <div class="emporia-copy">
+        <div class="eyebrow dark">Visit Us</div>
+        <h2>Find a Garvi Gurjari Emporium</h2>
+        <p>Experience the crafts in person at our emporia across India — from Ahmedabad and Gandhinagar to Delhi, Mumbai and beyond.</p>
+        <div class="city-chips"><span>Ahmedabad</span><span>Gandhinagar</span><span>New Delhi</span><span>Mumbai</span><span>Surat</span></div>
+        <a href="#" class="btn btn-ghost dark">Open the Emporia Map</a>
+      </div>
+      <div class="emporia-visual"><span class="pin pin-1"></span><span class="pin pin-2"></span><span class="pin pin-3"></span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="wordmark"><span class="chip"></span><span class="label"><span class="g1" style="color:var(--gold);">Garvi</span><span class="g2" style="color:#e6c9c5;">Gurjari</span></span></a>
+        <p>Gujarat State Handloom &amp; Handicrafts Development Corporation Ltd. — A Government of Gujarat Undertaking.</p>
+      </div>
+      <div><h4>Shop</h4><ul><li><a href="#">Sarees</a></li><li><a href="#">Apparel</a></li><li><a href="#">Home Décor</a></li><li><a href="#">Gifting</a></li></ul></div>
+      <div><h4>About</h4><ul><li><a href="#">Our Story</a></li><li><a href="#">Crafts</a></li><li><a href="#">Artisans</a></li><li><a href="#">Journal</a></li></ul></div>
+      <div><h4>Customer Care</h4><ul><li><a href="#">Contact Us</a></li><li><a href="#">Emporia Map</a></li><li><a href="#">Shopping Cart</a></li></ul></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 Garvi Gurjari</span><span>Logo-palette sample · design unchanged</span></div>
+  </div>
+</footer>
+
+<script>
+// Helper only (not part of the site): swap the primary red live so the team
+// can judge which tone is comfortable. Only --red / --red-light change; the
+// deep-red section tokens stay put since those darks aren't the glary ones.
+document.querySelectorAll('.red-opt').forEach(function(btn){
+  btn.addEventListener('click', function(){
+    document.querySelectorAll('.red-opt').forEach(function(b){ b.classList.remove('active'); });
+    btn.classList.add('active');
+    var root = document.documentElement.style;
+    root.setProperty('--red', btn.dataset.red);
+    root.setProperty('--red-light', btn.dataset.light);
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    volumes:
+      # This ensures your uploaded PDFs and ChromaDB vector data survive container restarts!
+      - ./backend/uploads:/app/uploads
+      - ./backend/chroma_db:/app/chroma_db
+    env_file:
+      - ./backend/.env
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Tell the frontend to talk to the backend
+      - NEXT_PUBLIC_API_URL=http://localhost:8000
+    depends_on:
+      - backend
