@@ -61,19 +61,36 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     Current Question: {question} 
     """
     
-    # Groq API - free, fast, no billing needed
-    resp = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={
-            "Authorization": f"Bearer {settings.GROQ_API_KEY}",
-            "Content-Type": "application/json"
-        },
-        json={
-            "model": "mixtral-8x7b-32768",
-            "messages": [{"role": "user", "content": prompt}],
-            "temperature": 0.3
-        },
-        timeout=60
-    )
-    resp.raise_for_status()
-    return resp.json()["choices"][0]["message"]["content"]
+    # Try models in order — if one is removed by Groq, fall back to the next
+    groq_models = [
+        "llama-3.1-8b-instant",
+        "llama-3.3-70b-versatile",
+        "llama3-8b-8192",
+        "gemma2-9b-it",
+    ]
+    
+    last_error = None
+    for model in groq_models:
+        try:
+            resp = requests.post(
+                "https://api.groq.com/openai/v1/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {settings.GROQ_API_KEY}",
+                    "Content-Type": "application/json"
+                },
+                json={
+                    "model": model,
+                    "messages": [{"role": "user", "content": prompt}],
+                    "temperature": 0.3
+                },
+                timeout=60
+            )
+            resp.raise_for_status()
+            print(f"Successfully used Groq model: {model}")
+            return resp.json()["choices"][0]["message"]["content"]
+        except Exception as e:
+            print(f"Groq model {model} failed: {e}, trying next...")
+            last_error = e
+            continue
+    
+    raise Exception(f"All Groq models failed. Last error: {last_error}")
