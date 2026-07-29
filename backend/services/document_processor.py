@@ -30,14 +30,26 @@ def chunk_text(text: str) -> list:
 # Authentication with Google
 
 def get_embeddings(chunks: list) -> list:
-    # Use Google Cloud for embeddings so Render doesn't run out of memory!
-    result = genai.embed_content(
-        model="models/embedding-001",
-        content=chunks
-    )
+    print(f"Generating {len(chunks)} embeddings individually to bypass batch API limits...")
+    embeddings = []
     
-    embeddings = result['embedding']
-    print(f"Generated {len(embeddings)} embeddings from Google Cloud!")
+    for i, chunk in enumerate(chunks):
+        # We process one by one because the Google batch_embed endpoint is known to throw 404 on some API keys
+        try:
+            result = genai.embed_content(
+                model="models/text-embedding-004",
+                content=chunk
+            )
+            embeddings.append(result['embedding'])
+        except Exception as e:
+            print(f"Fallback to embedding-001 for chunk {i}...")
+            result = genai.embed_content(
+                model="models/embedding-001",
+                content=chunk
+            )
+            embeddings.append(result['embedding'])
+            
+    print(f"Successfully generated {len(embeddings)} embeddings!")
     return embeddings
 
 def generate_answer(question: str, context_chunks: list, history: list = []) -> str:
