@@ -64,7 +64,13 @@ class DocumentService:
                 {"is_processed": True}
             )
         except Exception as e:
-            print(f"Error processing document {document_id}: {e}")
+            import traceback
+            error_trace = traceback.format_exc()
+            print(f"Error processing document {document_id}:\n{error_trace}")
+            self.repository.update_document(
+                document_id,
+                {"is_processed": True, "title": f"ERROR: {str(e)[:50]}..."}
+            )
 
     def upload_file_for_document(self, document_id: str, file: UploadFile, background_tasks: BackgroundTasks):
         # 1. Check if document exists
