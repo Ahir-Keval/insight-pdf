@@ -1,11 +1,10 @@
 import fitz
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from core.config import settings
-from google import genai
+import google.generativeai as genai
 import os
 
-client = genai.Client(api_key=settings.GEMINI_API_KEY)
-client = genai.Client(api_key=settings.GEMINI_API_KEY)
+genai.configure(api_key=settings.GEMINI_API_KEY)
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
     with fitz.open(stream=file_bytes, filetype="pdf") as docs:
@@ -32,12 +31,12 @@ def chunk_text(text: str) -> list:
 
 def get_embeddings(chunks: list) -> list:
     # Use Google Cloud for embeddings so Render doesn't run out of memory!
-    result = client.models.embed_content(
-        model="models/embedding-001",
-        contents=chunks
+    result = genai.embed_content(
+        model="models/text-embedding-004",
+        content=chunks
     )
     
-    embeddings = [e.values for e in result.embeddings]
+    embeddings = result['embedding']
     print(f"Generated {len(embeddings)} embeddings from Google Cloud!")
     return embeddings
 
@@ -62,9 +61,7 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     Current Question: {question} 
     """
     
-    response = client.models.generate_content(
-        model="gemini-1.5-flash",
-        contents=prompt
-    )
+    model = genai.GenerativeModel('gemini-1.5-flash')
+    response = model.generate_content(prompt)
     
     return response.text
