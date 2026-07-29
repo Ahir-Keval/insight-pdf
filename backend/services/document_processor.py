@@ -63,7 +63,7 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     """
     
     response = client.models.generate_content(
-        model="gemini-3.5-flash-lite",
+        model="gemini-1.5-flash",
         contents=prompt
     )
     
