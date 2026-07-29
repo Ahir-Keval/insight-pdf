@@ -1,12 +1,8 @@
 import fitz
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from core.config import settings
-import google.generativeai as genai
-import os
-
+import requests
 from fastembed import TextEmbedding
-
-genai.configure(api_key=settings.GEMINI_API_KEY)
+from core.config import settings
 
 # EXTREMELY STRICT MEMORY LIMITS FOR RENDER FREE TIER
 # threads=1 prevents ONNX from spawning multiple CPU threads and consuming all RAM
@@ -65,7 +61,9 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     Current Question: {question} 
     """
     
-    model = genai.GenerativeModel('gemini-pro')
-    response = model.generate_content(prompt)
-    
-    return response.text
+    # Direct HTTP call to the STABLE v1 API (bypasses v1beta lockout in both Google SDKs)
+    url = f"https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key={settings.GEMINI_API_KEY}"
+    payload = {"contents": [{"parts": [{"text": prompt}]}]}
+    resp = requests.post(url, json=payload, timeout=60)
+    resp.raise_for_status()
+    return resp.json()["candidates"][0]["content"]["parts"][0]["text"]
