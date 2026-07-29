@@ -7,5 +7,5 @@ google-genai
 python-multipart
 pydantic
 pydantic-settings
-pinecone-client
+pinecone
 langchain-text-splitters
