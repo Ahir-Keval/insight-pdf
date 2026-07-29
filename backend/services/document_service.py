@@ -47,9 +47,8 @@ class DocumentService:
         if deleted == 0:
             raise DocumentNotFoundException()
 
-    def process_document_background(self, document_id: str, file_path: str):
+    def process_document_background(self, document_id: str, extracted_text: str):
         try:
-            extracted_text = extract_text_from_pdf(file_path)
             chunks = chunk_text(extracted_text)
             
             if chunks:
@@ -73,21 +72,17 @@ class DocumentService:
         if not document:
             raise DocumentNotFoundException()
 
-        # 2. Define file path
-        file_name = f"{document_id}_{file.filename}"
-        file_path = os.path.join(UPLOAD_DIR, file_name)
-
-        # 3. Save the file to disk
-        with open(file_path, "wb") as buffer:
-            shutil.copyfileobj(file.file, buffer)
+        # 2. Extract text in-memory directly from the upload stream!
+        file_bytes = file.file.read()
+        extracted_text = extract_text_from_pdf(file_bytes)
         
-        background_tasks.add_task(self.process_document_background, document_id, file_path)
+        # 3. Send text to background worker to create vectors
+        background_tasks.add_task(self.process_document_background, document_id, extracted_text)
 
         # 4. Update the document in MongoDB
-        file_url = f"/uploads/{file_name}"
         updated_document = self.repository.update_document(
             document_id,
-            {"file_url": file_url}
+            {"file_url": None} # We no longer save the file!
         )
 
         return updated_document

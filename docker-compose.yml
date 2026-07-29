@@ -3,10 +3,12 @@ services:
     build: ./backend
     ports:
       - "8000:8000"
-    volumes:
-      # This ensures your uploaded PDFs and ChromaDB vector data survive container restarts!
-      - ./backend/uploads:/app/uploads
-      - ./backend/chroma_db:/app/chroma_db
+    environment:
+      - MONGO_URI=${MONGO_URI}
+      - GEMINI_API_KEY=${GEMINI_API_KEY}
+      - PINECONE_API_KEY=${PINECONE_API_KEY}
+      - DATABASE_NAME=documents
+      - COLLECTION_NAME=documents
     env_file:
       - ./backend/.env
 

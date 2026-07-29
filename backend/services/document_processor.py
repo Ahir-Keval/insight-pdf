@@ -11,8 +11,8 @@ import os
 embedding_model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", threads=os.cpu_count())
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
-def extract_text_from_pdf(file_path: str) -> str:
-    with fitz.open(file_path) as docs:
+def extract_text_from_pdf(file_bytes: bytes) -> str:
+    with fitz.open(stream=file_bytes, filetype="pdf") as docs:
         return "".join([page.get_text() for page in docs])
 
 def chunk_text(text: str) -> list:
