@@ -104,7 +104,7 @@ class DocumentService:
         question_embedding = get_embeddings([question])[0]
         
         vector_repo = VectorRepository()
-        relevant_chunks = vector_repo.search(question, question_embedding, document_id)
+        relevant_chunks = vector_repo.search(question, question_embedding, document_id, limit=5)
         
         if not relevant_chunks:
             return {"answer": "I could not find any readable text for this document. Did you upload a PDF?"}
@@ -113,7 +113,7 @@ class DocumentService:
         
         new_chats = history + [
             {"role": "user", "content": question},
-            {"role": "assistant", "content": answer}
+            {"role": "assistant", "model": "mixtral-8x7b-32768", "content": answer}
         ]
         self.repository.update_document(document_id, {"chats": new_chats})
         

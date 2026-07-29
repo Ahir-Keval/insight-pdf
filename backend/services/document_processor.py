@@ -69,7 +69,7 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
             "Content-Type": "application/json"
         },
         json={
-            "model": "llama3-8b-8192",
+            "model": "mixtral-8x7b-32768",
             "messages": [{"role": "user", "content": prompt}],
             "temperature": 0.3
         },
