@@ -1,14 +1,10 @@
 import fitz
-from fastembed import TextEmbedding
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from core.config import settings
 from google import genai
-
 import os
 
-# We no longer need langchain_embeddings since we use RecursiveCharacterTextSplitter
-# Optimize: enable threading for fastembed to speed up embedding generation
-embedding_model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", threads=os.cpu_count())
+client = genai.Client(api_key=settings.GEMINI_API_KEY)
 client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
 def extract_text_from_pdf(file_bytes: bytes) -> str:
@@ -35,10 +31,14 @@ def chunk_text(text: str) -> list:
 # Authentication with Google
 
 def get_embeddings(chunks: list) -> list:
-    # Optimize: increase batch_size to process more chunks in parallel
-    embedding_generator = embedding_model.embed(chunks, batch_size=256)
-    embeddings = [vec.tolist() for vec in embedding_generator]
-    print(f"Generated {len(embeddings)} embeddings from local fastembed model")
+    # Use Google Cloud for embeddings so Render doesn't run out of memory!
+    result = client.models.embed_content(
+        model="text-embedding-004",
+        contents=chunks
+    )
+    
+    embeddings = [e.values for e in result.embeddings]
+    print(f"Generated {len(embeddings)} embeddings from Google Cloud!")
     return embeddings
 
 def generate_answer(question: str, context_chunks: list, history: list = []) -> str:

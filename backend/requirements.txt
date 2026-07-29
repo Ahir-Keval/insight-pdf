@@ -2,7 +2,6 @@ fastapi
 uvicorn
 pymongo
 pymupdf
-fastembed
 google-genai
 python-multipart
 pydantic
