@@ -1,6 +1,7 @@
 import os
 from fastapi import FastAPI, Request
 from routes.document import document_router
+from routes.auth import auth_router
 from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 os.makedirs("uploads", exist_ok=True)
@@ -21,6 +22,7 @@ app.add_middleware(
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.include_router(auth_router, prefix="/auth")
 app.include_router(document_router, prefix="/documents")
 
 @app.exception_handler(AppException)

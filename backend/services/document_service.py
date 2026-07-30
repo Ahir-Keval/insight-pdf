@@ -15,20 +15,20 @@ class DocumentService:
     def __init__(self, repository: DocumentRepository):
         self.repository = repository
 
-    def get_all_documents(self, page: int, limit: int):
+    def get_all_documents(self, page: int, limit: int, user_id: str):
         skip = (page - 1) * limit
-        return self.repository.get_all_documents(skip, limit)
+        return self.repository.get_all_documents(skip, limit, user_id)
 
-    def get_document(self, document_id: str):
-        document = self.repository.get_document_by_id(document_id)
+    def get_document(self, document_id: str, user_id: str):
+        document = self.repository.get_document_by_id(document_id, user_id)
         if not document:
             raise DocumentNotFoundException()
         return document
 
-    def create_document(self, document):
-        return self.repository.create_document(
-            document.model_dump()
-        )
+    def create_document(self, document, user_id: str):
+        data = document.model_dump()
+        data["user_id"] = user_id
+        return self.repository.create_document(data)
 
     def update_document(self, document_id, document):
         updated_document = self.repository.update_document(
@@ -72,9 +72,9 @@ class DocumentService:
                 {"is_processed": True, "title": f"ERROR: {str(e)[:50]}..."}
             )
 
-    def upload_file_for_document(self, document_id: str, file: UploadFile, background_tasks: BackgroundTasks):
-        # 1. Check if document exists
-        document = self.repository.get_document_by_id(document_id)
+    def upload_file_for_document(self, document_id: str, file: UploadFile, background_tasks: BackgroundTasks, user_id: str):
+        # 1. Check if document exists and belongs to this user
+        document = self.repository.get_document_by_id(document_id, user_id)
         if not document:
             raise DocumentNotFoundException()
 
@@ -88,13 +88,13 @@ class DocumentService:
         # 4. Update the document in MongoDB
         updated_document = self.repository.update_document(
             document_id,
-            {"file_url": None} # We no longer save the file!
+            {"file_url": None}
         )
 
         return updated_document
-    def ask_question(self, document_id:str,question:str):
+    def ask_question(self, document_id: str, question: str, user_id: str):
         
-        document = self.repository.get_document_by_id(document_id)
+        document = self.repository.get_document_by_id(document_id, user_id)
         
         if not document:
             raise DocumentNotFoundException
@@ -109,12 +109,12 @@ class DocumentService:
         if not relevant_chunks:
             return {"answer": "I could not find any readable text for this document. Did you upload a PDF?"}
             
-        answer = generate_answer(question,relevant_chunks, history)
+        answer = generate_answer(question, relevant_chunks, history)
         
         new_chats = history + [
             {"role": "user", "content": question},
-            {"role": "assistant", "model": "mixtral-8x7b-32768", "content": answer}
+            {"role": "assistant", "content": answer}
         ]
         self.repository.update_document(document_id, {"chats": new_chats})
         
-        return {"answer" : answer}
+        return {"answer": answer}

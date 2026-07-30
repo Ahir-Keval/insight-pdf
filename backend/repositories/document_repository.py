@@ -6,13 +6,13 @@ from schemas.serializer import document_Entity, documentsEntity
 
 class DocumentRepository:
 
-    def get_all_documents(self, skip: int, limit: int) -> list:
-        documents = documents_collection.find({}).sort("_id",-1).skip(skip).limit(limit)
+    def get_all_documents(self, skip: int, limit: int, user_id: str) -> list:
+        documents = documents_collection.find({"user_id": user_id}).sort("_id",-1).skip(skip).limit(limit)
         return documentsEntity(documents)
 
-    def get_document_by_id(self, document_id: str) -> dict | None:
+    def get_document_by_id(self, document_id: str, user_id: str) -> dict | None:
         document = documents_collection.find_one(
-            {"_id": ObjectId(document_id)}
+            {"_id": ObjectId(document_id), "user_id": user_id}
         )
 
         if document:

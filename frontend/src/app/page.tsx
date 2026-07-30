@@ -1,9 +1,10 @@
 "use client";
 
-import Image from "next/image";
-import {useState, useEffect} from "react";
-import {api} from "@/services/api"
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { api } from "@/services/api"
 export default function Home() {
+  const router = useRouter();
   const [isUploading, setIsUploading] = useState(false)
   const [isProcessingAI, setIsProcessingAI] = useState(false)
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
@@ -11,6 +12,7 @@ export default function Home() {
   const [chats, setChats] = useState<Record<string, {role: "user" | "assistant", content: string}[]>>({});
   const [isAsking, setIsAsking] = useState(false);
   const [documents, setDocuments] = useState<any[]>([]);
+  const [user, setUser] = useState<any>(null);
 
   const fetchDocuments = async () => {
     try {
@@ -22,6 +24,13 @@ export default function Home() {
   };
 
   useEffect(() => {
+    const token = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    if (storedUser) setUser(JSON.parse(storedUser));
     fetchDocuments();
   }, []);
 
@@ -110,13 +119,28 @@ export default function Home() {
           {/* Premium Header / Hero Section */}
           <div className="relative overflow-hidden border-b border-slate-800/50 bg-slate-900/20 backdrop-blur-xl">
             <div className="absolute inset-0 bg-gradient-to-r from-indigo-500/10 via-purple-500/10 to-transparent" />
-            <div className="max-w-6xl mx-auto px-6 py-20 relative z-10">
-              <h1 className="text-5xl font-extrabold tracking-tight text-white mb-4">
-                Document <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Intelligence</span>
-              </h1>
-              <p className="text-lg text-slate-400 max-w-2xl">
-                Upload your PDFs, manuals, and standard operating procedures. Our RAG engine extracts the knowledge, and our AI answers your questions instantly.
-              </p>
+            <div className="max-w-6xl mx-auto px-6 py-20 relative z-10 flex items-end justify-between">
+              <div>
+                <h1 className="text-5xl font-extrabold tracking-tight text-white mb-4">
+                  Document <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">Intelligence</span>
+                </h1>
+                <p className="text-lg text-slate-400 max-w-2xl">
+                  Upload your PDFs, manuals, and standard operating procedures. Our RAG engine extracts the knowledge, and our AI answers your questions instantly.
+                </p>
+              </div>
+              <div className="flex items-center gap-4 pb-1">
+                {user && <span className="text-slate-400 text-sm">Hi, <span className="text-white font-medium">{user.name}</span></span>}
+                <button
+                  onClick={() => {
+                    localStorage.removeItem("token");
+                    localStorage.removeItem("user");
+                    router.push("/login");
+                  }}
+                  className="px-4 py-2 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 text-sm transition-colors"
+                >
+                  Sign Out
+                </button>
+              </div>
             </div>
           </div>
     
