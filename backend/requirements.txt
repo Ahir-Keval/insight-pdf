@@ -9,4 +9,4 @@ pydantic-settings
 pinecone
 langchain-text-splitters
 python-jose[cryptography]
-passlib[bcrypt]
+bcrypt
