@@ -89,6 +89,7 @@ export const api = {
       headers: authHeaders(),
       body: JSON.stringify({ question }),
     });
-    return res.json();
+    if (!res.ok) throw new Error("Failed to ask question");
+    return res;
   },
 };

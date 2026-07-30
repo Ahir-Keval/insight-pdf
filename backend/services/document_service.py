@@ -1,6 +1,7 @@
 import os
 import shutil
 from fastapi import UploadFile, BackgroundTasks
+from fastapi.responses import StreamingResponse
 from services.document_processor import extract_text, chunk_text, get_embeddings, generate_answer
 from exceptions.document import DocumentNotFoundException
 from repositories.document_repository import DocumentRepository
@@ -107,14 +108,20 @@ class DocumentService:
         relevant_chunks = vector_repo.search(question, question_embedding, document_id, limit=5)
         
         if not relevant_chunks:
-            return {"answer": "I could not find any readable text for this document. Did you upload a PDF?"}
+            def empty_stream():
+                yield "I could not find any readable text for this document. Did you upload a valid file?"
+            return StreamingResponse(empty_stream(), media_type="text/plain")
             
-        answer = generate_answer(question, relevant_chunks, history)
-        
-        new_chats = history + [
-            {"role": "user", "content": question},
-            {"role": "assistant", "content": answer}
-        ]
-        self.repository.update_document(document_id, {"chats": new_chats})
-        
-        return {"answer": answer}
+        def answer_stream():
+            full_answer = ""
+            for chunk in generate_answer(question, relevant_chunks, history):
+                full_answer += chunk
+                yield chunk
+                
+            new_chats = history + [
+                {"role": "user", "content": question},
+                {"role": "assistant", "content": full_answer}
+            ]
+            self.repository.update_document(document_id, {"chats": new_chats})
+            
+        return StreamingResponse(answer_stream(), media_type="text/plain")

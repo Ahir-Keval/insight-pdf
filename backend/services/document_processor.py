@@ -114,6 +114,8 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
     Current Question: {question} 
     """
     
+    import json
+    
     # Try models in order — if one is removed by Groq, fall back to the next
     groq_models = [
         "llama-3.1-8b-instant",
@@ -134,13 +136,25 @@ def generate_answer(question: str, context_chunks: list, history: list = []) -> 
                 json={
                     "model": model,
                     "messages": [{"role": "user", "content": prompt}],
-                    "temperature": 0.3
+                    "temperature": 0.3,
+                    "stream": True
                 },
-                timeout=60
+                timeout=60,
+                stream=True
             )
             resp.raise_for_status()
-            print(f"Successfully used Groq model: {model}")
-            return resp.json()["choices"][0]["message"]["content"]
+            print(f"Successfully used Groq model: {model} (streaming)")
+            for line in resp.iter_lines():
+                if line:
+                    line = line.decode('utf-8')
+                    if line.startswith('data: ') and line != 'data: [DONE]':
+                        try:
+                            data = json.loads(line[6:])
+                            if data['choices'][0]['delta'].get('content'):
+                                yield data['choices'][0]['delta']['content']
+                        except Exception as e:
+                            print(f"Error parsing stream chunk: {e}")
+            return # Exit after successful stream
         except Exception as e:
             print(f"Groq model {model} failed: {e}, trying next...")
             last_error = e

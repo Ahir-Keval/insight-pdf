@@ -100,10 +100,33 @@ export default function Home() {
         
         try {
           const response = await api.askQuestion(activeDocId, userQuestion);
+          
+          if (!response.body) throw new Error("No response body");
+          
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let aiResponse = "";
+          
+          // Add empty assistant message that we will append to
           setChats(prev => ({
             ...prev, 
-            [activeDocId]: [...updatedChatWithUser, { role: "assistant" as const, content: response.answer }]
+            [activeDocId]: [...updatedChatWithUser, { role: "assistant" as const, content: "" }]
           }));
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            
+            const chunk = decoder.decode(value, { stream: true });
+            aiResponse += chunk;
+            
+            setChats(prev => {
+              const chatList = [...(prev[activeDocId] || [])];
+              // Update the last message (the assistant one)
+              chatList[chatList.length - 1] = { role: "assistant" as const, content: aiResponse };
+              return { ...prev, [activeDocId]: chatList };
+            });
+          }
         } catch (error) {
           setChats(prev => ({
             ...prev, 
