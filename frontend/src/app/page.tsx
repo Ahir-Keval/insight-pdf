@@ -152,10 +152,10 @@ export default function Home() {
               <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm shadow-xl">
                 <h2 className="text-xl font-semibold text-white mb-4">Upload Document</h2>
                 <label className="w-full py-3 rounded-lg bg-indigo-500 hover:bg-indigo-400 transition-all font-medium text-white shadow-[0_0_15px_rgba(99,102,241,0.3)] hover:shadow-[0_0_25px_rgba(99,102,241,0.5)] flex items-center justify-center cursor-pointer">
-                  {isUploading ? "Processing AI... 🧠" : "+ Select PDF File"}
+                  {isUploading ? "Processing AI... 🧠" : "+ Select File"}
                   <input 
                     type="file" 
-                    accept="application/pdf" 
+                    accept=".pdf,.docx,.xlsx,.pptx,.txt"
                     className="hidden" 
                     onChange={handleFileUpload} 
                     disabled={isUploading}

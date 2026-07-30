@@ -1,4 +1,8 @@
 import fitz
+import io
+from docx import Document as DocxDocument
+from openpyxl import load_workbook
+from pptx import Presentation
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 import requests
 from fastembed import TextEmbedding
@@ -8,9 +12,58 @@ from core.config import settings
 # threads=1 prevents ONNX from spawning multiple CPU threads and consuming all RAM
 embedding_model = TextEmbedding(model_name="BAAI/bge-small-en-v1.5", threads=1)
 
-def extract_text_from_pdf(file_bytes: bytes) -> str:
-    with fitz.open(stream=file_bytes, filetype="pdf") as docs:
-        return "".join([page.get_text() for page in docs])
+
+def extract_text(file_bytes: bytes, filename: str) -> str:
+    ext = filename.rsplit(".", 1)[-1].lower()
+    print(f"Extracting text from .{ext} file: {filename}")
+
+    if ext == "pdf":
+        with fitz.open(stream=file_bytes, filetype="pdf") as doc:
+            return "".join([page.get_text() for page in doc])
+
+    elif ext == "docx":
+        doc = DocxDocument(io.BytesIO(file_bytes))
+        parts = []
+        for para in doc.paragraphs:
+            if para.text.strip():
+                parts.append(para.text)
+        # Also extract text from tables
+        for table in doc.tables:
+            for row in table.rows:
+                row_text = " | ".join(cell.text.strip() for cell in row.cells if cell.text.strip())
+                if row_text:
+                    parts.append(row_text)
+        return "\n".join(parts)
+
+    elif ext == "xlsx":
+        wb = load_workbook(io.BytesIO(file_bytes), data_only=True)
+        parts = []
+        for sheet in wb.worksheets:
+            parts.append(f"[Sheet: {sheet.title}]")
+            for row in sheet.iter_rows(values_only=True):
+                row_text = " | ".join(str(c) for c in row if c is not None)
+                if row_text.strip():
+                    parts.append(row_text)
+        return "\n".join(parts)
+
+    elif ext == "pptx":
+        prs = Presentation(io.BytesIO(file_bytes))
+        parts = []
+        for i, slide in enumerate(prs.slides):
+            parts.append(f"[Slide {i + 1}]")
+            for shape in slide.shapes:
+                if shape.has_text_frame:
+                    for para in shape.text_frame.paragraphs:
+                        text = para.text.strip()
+                        if text:
+                            parts.append(text)
+        return "\n".join(parts)
+
+    elif ext == "txt":
+        return file_bytes.decode("utf-8", errors="ignore")
+
+    else:
+        raise ValueError(f"Unsupported file type: .{ext}. Supported types: pdf, docx, xlsx, pptx, txt")
 
 def chunk_text(text: str) -> list:
     text_splitter = RecursiveCharacterTextSplitter(

@@ -10,3 +10,6 @@ pinecone
 langchain-text-splitters
 python-jose[cryptography]
 bcrypt
+python-docx
+openpyxl
+python-pptx

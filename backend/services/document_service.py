@@ -1,7 +1,7 @@
 import os
 import shutil
 from fastapi import UploadFile, BackgroundTasks
-from services.document_processor import extract_text_from_pdf,chunk_text,get_embeddings,generate_answer
+from services.document_processor import extract_text, chunk_text, get_embeddings, generate_answer
 from exceptions.document import DocumentNotFoundException
 from repositories.document_repository import DocumentRepository
 from repositories.vector_repository import VectorRepository
@@ -80,7 +80,7 @@ class DocumentService:
 
         # 2. Extract text in-memory directly from the upload stream!
         file_bytes = file.file.read()
-        extracted_text = extract_text_from_pdf(file_bytes)
+        extracted_text = extract_text(file_bytes, file.filename or "document.pdf")
         
         # 3. Send text to background worker to create vectors
         background_tasks.add_task(self.process_document_background, document_id, extracted_text)
