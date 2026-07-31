@@ -59,10 +59,10 @@ class DocumentService:
             else:
                 print(f"No readable text found in document {document_id}")
             
-            # Update document to processed
+            # Update document to processed and store chunks for hybrid search
             self.repository.update_document(
                 document_id,
-                {"is_processed": True}
+                {"is_processed": True, "raw_chunks": chunks}
             )
         except Exception as e:
             import traceback
@@ -105,7 +105,34 @@ class DocumentService:
         question_embedding = get_embeddings([question])[0]
         
         vector_repo = VectorRepository()
-        relevant_chunks = vector_repo.search(question, question_embedding, document_id, limit=5)
+        vector_chunks = vector_repo.search(question, question_embedding, document_id, limit=15)
+        
+        # Simple Local Hybrid (Keyword) Search
+        keyword_chunks = []
+        raw_chunks = document.get("raw_chunks", [])
+        if raw_chunks:
+            import re
+            q_words = set(re.findall(r'\b\w+\b', question.lower()))
+            stopwords = {"what", "are", "the", "for", "is", "a", "an", "to", "of", "in", "and", "or", "how", "why", "can", "you", "tell", "me", "this"}
+            q_words = q_words - stopwords
+            if q_words:
+                scores = []
+                for chunk in raw_chunks:
+                    c_words = re.findall(r'\b\w+\b', chunk.lower())
+                    score = sum(1 for w in c_words if w in q_words)
+                    scores.append((score, chunk))
+                scores.sort(key=lambda x: x[0], reverse=True)
+                keyword_chunks = [c for s, c in scores[:5] if s > 0]
+                
+        # Combine chunks without duplicates
+        relevant_chunks = []
+        seen = set()
+        for chunk in keyword_chunks + vector_chunks:
+            if chunk not in seen:
+                relevant_chunks.append(chunk)
+                seen.add(chunk)
+                
+        relevant_chunks = relevant_chunks[:20]
         
         if not relevant_chunks:
             def empty_stream():
