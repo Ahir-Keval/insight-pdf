@@ -101,6 +101,8 @@ class DocumentService:
             raise DocumentNotFoundException
             
         history = document.get("chats", [])
+        # Truncate history to prevent context window overflow (last 5 interactions)
+        history_for_prompt = history[-10:] if len(history) > 10 else history
         
         question_embedding = get_embeddings([question])[0]
         
@@ -115,14 +117,36 @@ class DocumentService:
             q_words = set(re.findall(r'\b\w+\b', question.lower()))
             stopwords = {"what", "are", "the", "for", "is", "a", "an", "to", "of", "in", "and", "or", "how", "why", "can", "you", "tell", "me", "this"}
             q_words = q_words - stopwords
+            
+            numbers_in_q = [w for w in q_words if w.isdigit()]
+            q_clean = re.sub(r'[^\w\s]', '', question.lower()).strip()
+            
             if q_words:
                 scores = []
                 for chunk in raw_chunks:
-                    c_words = re.findall(r'\b\w+\b', chunk.lower())
-                    score = sum(1 for w in c_words if w in q_words)
+                    chunk_lower = chunk.lower()
+                    c_words_set = set(re.findall(r'\b\w+\b', chunk_lower))
+                    
+                    # 1 point for every unique query word present
+                    score = sum(1 for w in q_words if w in c_words_set)
+                    
+                    if score > 0:
+                        # Bonus for numbers
+                        for num in numbers_in_q:
+                            if num in c_words_set:
+                                score += 5
+                                # Big bonus if "question 3" or "3." is in chunk
+                                if f"question {num}" in chunk_lower or f"{num}." in chunk_lower or f"q{num}" in chunk_lower:
+                                    score += 20
+                                    
+                        # Huge bonus for exact phrase
+                        if len(q_clean.split()) > 1 and q_clean in chunk_lower:
+                            score += 50
+                            
                     scores.append((score, chunk))
+                
                 scores.sort(key=lambda x: x[0], reverse=True)
-                keyword_chunks = [c for s, c in scores[:4] if s > 0]
+                keyword_chunks = [c for s, c in scores[:3] if s > 0]
                 
         # Combine chunks without duplicates
         relevant_chunks = []
@@ -132,7 +156,7 @@ class DocumentService:
                 relevant_chunks.append(chunk)
                 seen.add(chunk)
                 
-        relevant_chunks = relevant_chunks[:10]
+        relevant_chunks = relevant_chunks[:8]
         
         if not relevant_chunks:
             def empty_stream():
@@ -141,7 +165,7 @@ class DocumentService:
             
         def answer_stream():
             full_answer = ""
-            for chunk in generate_answer(question, relevant_chunks, history):
+            for chunk in generate_answer(question, relevant_chunks, history_for_prompt):
                 full_answer += chunk
                 yield chunk
                 
