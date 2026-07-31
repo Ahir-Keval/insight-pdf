@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { api } from "@/services/api"
 export default function Home() {
@@ -13,6 +13,29 @@ export default function Home() {
   const [isAsking, setIsAsking] = useState(false);
   const [documents, setDocuments] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
+
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleScroll = () => {
+    if (!chatContainerRef.current) return;
+    const { scrollTop, scrollHeight, clientHeight } = chatContainerRef.current;
+    // Show button if we are scrolled up by more than 100px
+    const isScrolledUp = scrollHeight - scrollTop - clientHeight > 100;
+    setShowScrollButton(isScrolledUp);
+  };
+
+  // Auto-scroll when new messages are added or during streaming
+  useEffect(() => {
+    if (!showScrollButton) {
+      scrollToBottom();
+    }
+  }, [chats, isAsking, showScrollButton]);
 
   const fetchDocuments = async () => {
     try {
@@ -118,14 +141,22 @@ export default function Home() {
             if (done) break;
             
             const chunk = decoder.decode(value, { stream: true });
-            aiResponse += chunk;
-            
-            setChats(prev => {
-              const chatList = [...(prev[activeDocId] || [])];
-              // Update the last message (the assistant one)
-              chatList[chatList.length - 1] = { role: "assistant" as const, content: aiResponse };
-              return { ...prev, [activeDocId]: chatList };
-            });
+            // Split into smaller chunks (like words/spaces) to simulate typing delay
+            const tokens = chunk.split(/( )/);
+            for (const token of tokens) {
+              if (!token) continue;
+              aiResponse += token;
+              
+              setChats(prev => {
+                const chatList = [...(prev[activeDocId] || [])];
+                // Update the last message (the assistant one)
+                chatList[chatList.length - 1] = { role: "assistant" as const, content: aiResponse };
+                return { ...prev, [activeDocId]: chatList };
+              });
+              
+              // Small delay to simulate word-by-word streaming
+              await new Promise(r => setTimeout(r, 20));
+            }
           }
         } catch (error) {
           setChats(prev => ({
@@ -246,32 +277,52 @@ export default function Home() {
               <div className="h-[600px] p-6 flex flex-col rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm shadow-xl">
                 
                 {/* The Chat Box */}
-                <div className="flex-1 overflow-y-auto mb-6 p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-4">
-                  {!activeDocId ? (
-                    <p className="text-slate-500 text-center mt-20">Upload or select a document on the left to start chatting.</p>
-                  ) : isProcessingAI ? (
-                    <p className="text-indigo-400 animate-pulse text-center mt-20">Extracting knowledge... This might take a few minutes. 🧠</p>
-                  ) : (chats[activeDocId] || []).length === 0 ? (
-                    <p className="text-slate-500 text-center mt-20">Ask a question about your uploaded document!</p>
-                  ) : (
-                    (chats[activeDocId] || []).map((msg, idx) => (
-                      <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                        <div className={`max-w-[85%] p-4 rounded-xl shadow-md ${
-                          msg.role === 'user' 
-                          ? 'bg-indigo-600 text-white rounded-br-sm' 
-                          : 'bg-slate-800 text-slate-200 rounded-bl-sm whitespace-pre-wrap'
-                        }`}>
-                          {msg.content}
+                <div className="relative flex-1 flex flex-col mb-6">
+                  <div 
+                    className="flex-1 overflow-y-auto p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent"
+                    ref={chatContainerRef}
+                    onScroll={handleScroll}
+                  >
+                    {!activeDocId ? (
+                      <p className="text-slate-500 text-center mt-20">Upload or select a document on the left to start chatting.</p>
+                    ) : isProcessingAI ? (
+                      <p className="text-indigo-400 animate-pulse text-center mt-20">Extracting knowledge... This might take a few minutes. 🧠</p>
+                    ) : (chats[activeDocId] || []).length === 0 ? (
+                      <p className="text-slate-500 text-center mt-20">Ask a question about your uploaded document!</p>
+                    ) : (
+                      (chats[activeDocId] || []).map((msg, idx) => (
+                        <div key={idx} className={`flex ${msg.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                          <div className={`max-w-[85%] p-4 rounded-xl shadow-md ${
+                            msg.role === 'user' 
+                            ? 'bg-indigo-600 text-white rounded-br-sm' 
+                            : 'bg-slate-800 text-slate-200 rounded-bl-sm whitespace-pre-wrap'
+                          }`}>
+                            {msg.content}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                    {isAsking && (
+                      <div className="flex justify-start">
+                        <div className="max-w-[85%] p-4 rounded-xl bg-slate-800 text-indigo-400 animate-pulse rounded-bl-sm shadow-md">
+                          The AI is thinking... 🧠
                         </div>
                       </div>
-                    ))
-                  )}
-                  {isAsking && (
-                    <div className="flex justify-start">
-                      <div className="max-w-[85%] p-4 rounded-xl bg-slate-800 text-indigo-400 animate-pulse rounded-bl-sm shadow-md">
-                        The AI is thinking... 🧠
-                      </div>
-                    </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                  
+                  {/* Hover Scroll Button */}
+                  {showScrollButton && (
+                    <button
+                      onClick={scrollToBottom}
+                      className="absolute bottom-4 left-1/2 -translate-x-1/2 p-2 rounded-full bg-slate-800/80 backdrop-blur-sm border border-slate-700 text-slate-300 shadow-[0_0_15px_rgba(0,0,0,0.5)] hover:bg-slate-700 hover:text-white transition-all z-10 flex items-center justify-center animate-bounce"
+                      title="Scroll to bottom"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                      </svg>
+                    </button>
                   )}
                 </div>
     
