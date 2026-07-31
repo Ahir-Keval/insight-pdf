@@ -118,10 +118,11 @@ class DocumentService:
             stopwords = {"what", "are", "the", "for", "is", "a", "an", "to", "of", "in", "and", "or", "how", "why", "can", "you", "tell", "me", "this"}
             q_words = q_words - stopwords
             
-            numbers_in_q = [w for w in q_words if w.isdigit()]
+            # Extract numbers directly from the question (handles "q2" -> "2")
+            numbers_in_q = list(set(re.findall(r'\d+', question)))
             q_clean = re.sub(r'[^\w\s]', '', question.lower()).strip()
             
-            if q_words:
+            if q_words or numbers_in_q:
                 scores = []
                 for chunk in raw_chunks:
                     chunk_lower = chunk.lower()
@@ -130,19 +131,18 @@ class DocumentService:
                     # 1 point for every unique query word present
                     score = sum(1 for w in q_words if w in c_words_set)
                     
-                    if score > 0:
-                        # Bonus for numbers
-                        for num in numbers_in_q:
-                            if num in c_words_set:
-                                score += 5
-                                # Big bonus if "question 3", "3.", "3)", "Q3" is in chunk
-                                if re.search(fr'\b(question|q)\s*{num}\b', chunk_lower) or re.search(fr'\b{num}\s*[\.\)\]\-\:]', chunk_lower):
-                                    score += 20
-                                    
-                        # Huge bonus for exact phrase
-                        if len(q_clean.split()) > 1 and q_clean in chunk_lower:
-                            score += 50
+                    # Bonus for numbers (no longer relies on standalone words)
+                    for num in numbers_in_q:
+                        # Big bonus if "question 3", "3.", "3)", "Q3" is in chunk
+                        if re.search(fr'\b(question|q)\s*{num}\b', chunk_lower) or re.search(fr'\b{num}\s*[\.\)\]\-\:]', chunk_lower):
+                            score += 25
+                        elif num in c_words_set or f"q{num}" in c_words_set:
+                            score += 5
                             
+                    # Huge bonus for exact phrase
+                    if len(q_clean.split()) > 1 and q_clean in chunk_lower:
+                        score += 50
+                        
                     scores.append((score, chunk))
                 
                 scores.sort(key=lambda x: x[0], reverse=True)
