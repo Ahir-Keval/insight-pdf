@@ -135,8 +135,8 @@ class DocumentService:
                         for num in numbers_in_q:
                             if num in c_words_set:
                                 score += 5
-                                # Big bonus if "question 3" or "3." is in chunk
-                                if f"question {num}" in chunk_lower or f"{num}." in chunk_lower or f"q{num}" in chunk_lower:
+                                # Big bonus if "question 3", "3.", "3)", "Q3" is in chunk
+                                if re.search(fr'\b(question|q)\s*{num}\b', chunk_lower) or re.search(fr'\b{num}\s*[\.\)\]\-\:]', chunk_lower):
                                     score += 20
                                     
                         # Huge bonus for exact phrase
