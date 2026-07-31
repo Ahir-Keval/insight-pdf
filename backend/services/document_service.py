@@ -105,7 +105,7 @@ class DocumentService:
         question_embedding = get_embeddings([question])[0]
         
         vector_repo = VectorRepository()
-        vector_chunks = vector_repo.search(question, question_embedding, document_id, limit=15)
+        vector_chunks = vector_repo.search(question, question_embedding, document_id, limit=8)
         
         # Simple Local Hybrid (Keyword) Search
         keyword_chunks = []
@@ -122,7 +122,7 @@ class DocumentService:
                     score = sum(1 for w in c_words if w in q_words)
                     scores.append((score, chunk))
                 scores.sort(key=lambda x: x[0], reverse=True)
-                keyword_chunks = [c for s, c in scores[:5] if s > 0]
+                keyword_chunks = [c for s, c in scores[:4] if s > 0]
                 
         # Combine chunks without duplicates
         relevant_chunks = []
@@ -132,7 +132,7 @@ class DocumentService:
                 relevant_chunks.append(chunk)
                 seen.add(chunk)
                 
-        relevant_chunks = relevant_chunks[:20]
+        relevant_chunks = relevant_chunks[:10]
         
         if not relevant_chunks:
             def empty_stream():
