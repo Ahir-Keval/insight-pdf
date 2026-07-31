@@ -277,9 +277,9 @@ export default function Home() {
               <div className="h-[600px] p-6 flex flex-col rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm shadow-xl">
                 
                 {/* The Chat Box */}
-                <div className="relative flex-1 flex flex-col mb-6">
+                <div className="relative flex-1 flex flex-col mb-6 min-h-0">
                   <div 
-                    className="flex-1 overflow-y-auto p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent"
+                    className="flex-1 overflow-y-auto p-4 rounded-xl bg-slate-950/50 border border-slate-800 space-y-4 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent min-h-0"
                     ref={chatContainerRef}
                     onScroll={handleScroll}
                   >

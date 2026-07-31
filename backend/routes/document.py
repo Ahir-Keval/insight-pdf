@@ -12,7 +12,7 @@ document_router = APIRouter()
 
 
 @document_router.get("/", response_model=list[DocumentResponse])
-def get_documents(
+def get_documents(  
     service: DocumentService = Depends(get_document_service),
     current_user: dict = Depends(get_current_user),
     page: int = 1,
