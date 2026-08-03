@@ -208,7 +208,7 @@ export default function Home() {
           </div>
     
           {/* Main Content Area */}
-          <div className="max-w-6xl mx-auto px-6 py-12">
+          <div className="max-w-6xl mx-auto px-6 py-12"/>
             
             {/* Server Status Banners */}
             {serverStatus === "waking" && (
@@ -378,7 +378,7 @@ export default function Home() {
               </div>
             </div>
           </div>
-        </main>
-
-      );
-    }
+        </div>
+      </main>
+    );
+  }
