@@ -37,3 +37,7 @@ async def document_not_found_handler(
         }
     )
 
+@app.get("/health")
+async def health_check():
+    """Lightweight endpoint to keep the server awake."""
+    return {"status": "ok", "message": "Server is awake"}

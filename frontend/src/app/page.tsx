@@ -13,6 +13,7 @@ export default function Home() {
   const [isAsking, setIsAsking] = useState(false);
   const [documents, setDocuments] = useState<any[]>([]);
   const [user, setUser] = useState<any>(null);
+  const [serverStatus, setServerStatus] = useState<"checking" | "waking" | "ready" | "error">("checking");
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -39,10 +40,18 @@ export default function Home() {
 
   const fetchDocuments = async () => {
     try {
+      // If the request takes longer than 1.5s, assume the free-tier server is waking up
+      const timeoutId = setTimeout(() => {
+        setServerStatus(prev => prev === "checking" ? "waking" : prev);
+      }, 1500);
+
       const docs = await api.getDocuments();
+      clearTimeout(timeoutId);
       setDocuments(docs);
+      setServerStatus("ready");
     } catch (error) {
       console.error("Failed to fetch documents", error);
+      setServerStatus("error");
     }
   };
 
@@ -105,7 +114,7 @@ export default function Home() {
     }
     catch (error){
       console.error(error);
-      alert("Upload failed. is FastApI running on port 8000?");
+      alert("Upload failed. The server might be asleep or unavailable. Please wait a moment and try again.");
       setIsUploading(false);
     }
   };
@@ -199,7 +208,23 @@ export default function Home() {
           </div>
     
           {/* Main Content Area */}
-          <div className="max-w-6xl mx-auto px-6 py-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="max-w-6xl mx-auto px-6 py-12">
+            
+            {/* Server Status Banners */}
+            {serverStatus === "waking" && (
+              <div className="bg-amber-500/10 border border-amber-500/30 text-amber-200 px-4 py-3 rounded-lg mb-8 flex items-center gap-3 animate-pulse">
+                <span className="text-xl">⏳</span>
+                <p><strong>Waking up the server...</strong> This is the first request in a while, so it might take up to a minute. Please be patient!</p>
+              </div>
+            )}
+            {serverStatus === "error" && (
+              <div className="bg-red-500/10 border border-red-500/30 text-red-200 px-4 py-3 rounded-lg mb-8 flex items-center gap-3">
+                <span className="text-xl">⚠️</span>
+                <p><strong>Connection Error:</strong> Cannot reach the server. Please check your connection or try refreshing.</p>
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             
             {/* Left Column: Upload & List */}
             <div className="md:col-span-1 space-y-6">
@@ -221,7 +246,11 @@ export default function Home() {
               <div className="p-6 rounded-2xl bg-slate-900/50 border border-slate-800 backdrop-blur-sm shadow-xl flex flex-col h-[400px]">
                 <h2 className="text-xl font-semibold text-white mb-4">Your Documents</h2>
                 <div className="flex-1 overflow-y-auto space-y-3 pr-2 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-                  {documents.length === 0 ? (
+                  {serverStatus === "checking" || serverStatus === "waking" ? (
+                    <div className="flex justify-center items-center h-full">
+                      <p className="text-slate-500 text-sm animate-pulse">Loading documents...</p>
+                    </div>
+                  ) : documents.length === 0 ? (
                     <p className="text-slate-500 text-sm italic">No documents uploaded yet.</p>
                   ) : (
                     documents.map((doc) => (
@@ -348,8 +377,8 @@ export default function Home() {
 
               </div>
             </div>
-            
           </div>
         </main>
+
       );
     }
