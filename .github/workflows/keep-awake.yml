@@ -1,0 +1,24 @@
+name: Keep Render Apps Awake
+
+on:
+  schedule:
+    # Runs every 14 minutes
+    - cron: '*/14 * * * *'
+  workflow_dispatch: # Allows manual triggering so you can test it
+
+jobs:
+  ping-render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping Health Routes
+        run: |
+          # Replace these URLs with your actual Render deployment URLs
+          BACKEND_URL="https://your-backend-app.onrender.com/health"
+          FRONTEND_URL="https://your-frontend-app.onrender.com/health"
+          
+          echo "Pinging backend: $BACKEND_URL"
+          # -s: silent, -f: fail silently on HTTP errors, --max-time 30: timeout after 30s
+          curl -s -f --max-time 30 "$BACKEND_URL" || echo "Backend ping failed (expected if Render is doing a daily restart)"
+          
+          echo "Pinging frontend: $FRONTEND_URL"
+          curl -s -f --max-time 30 "$FRONTEND_URL" || echo "Frontend ping failed (expected if Render is doing a daily restart)"

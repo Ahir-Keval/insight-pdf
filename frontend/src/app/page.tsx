@@ -266,7 +266,6 @@ export default function Home() {
                             <div className="cursor-pointer pr-8" onClick={() => setActiveDocId(doc.id)}>
                               <p className="font-medium truncate" title={doc.title}>{doc.title}</p>
                               <p className="text-xs text-slate-500 mt-2 flex items-center justify-between">
-                                <span>{doc.created_at ? new Date(doc.created_at).toLocaleDateString() : 'Today'}</span>
                                 {doc.is_processed ? (
                                   <span className="text-emerald-400 font-medium">Ready</span>
                                 ) : (
